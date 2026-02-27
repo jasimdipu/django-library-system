@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils.timedelta import datetime
 
 class Author(models.Model):
     first_name = models.CharField(max_length=100)
@@ -41,6 +42,13 @@ class Loan(models.Model):
     loan_date = models.DateField(auto_now_add=True)
     return_date = models.DateField(null=True, blank=True)
     is_returned = models.BooleanField(default=False)
+    due_date = models.DateField(null=True, blank=True)
+
+    def save(self, *args, **kwargs):
+
+        if not self.pk and self.due_date == datetime.date.today():
+            self.due_date = datetime.date.today () + datetime.timedelta(days=14)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.book.title} loaned to {self.member.user.username}"
